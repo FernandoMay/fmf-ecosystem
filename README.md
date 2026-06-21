@@ -1,5 +1,21 @@
-# FMF Ecosystem
+﻿# FMF Ecosystem — Personal Portfolio & Ecosystem Site
 
-Central index of all 447 FMF projects. Built with Next.js.
+Next.js-powered personal ecosystem website deployed on Netlify. Showcases projects, integrations, and the FMF digital landscape.
 
-Lists all repos from [github.com/FernandoMay](https://github.com/FernandoMay), organized by domain.
+## Stack
+| Layer | Technology |
+|-------|-----------|
+| Framework | Next.js 15 |
+| Language | TypeScript |
+| Deployment | Netlify (serverless) |
+| Styling | Tailwind CSS |
+
+## Getting Started
+```bash
+npm install
+npm run dev     # http://localhost:3000
+npm run build   # Production build
+```
+
+## CI/CD
+GitHub Actions + Netlify auto-deploy on push to main.
