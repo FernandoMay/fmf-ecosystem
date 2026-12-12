@@ -3,7 +3,13 @@ import { getAllRepos, getDomain } from "@/lib/github";
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const repos = await getAllRepos();
+  let repos: Awaited<ReturnType<typeof getAllRepos>> = [];
+  let loadError: string | null = null;
+  try {
+    repos = await getAllRepos();
+  } catch (e) {
+    loadError = e instanceof Error ? e.message : String(e);
+  }
 
   const byDomain: Record<string, typeof repos> = {};
   for (const r of repos) {
@@ -20,6 +26,12 @@ export default async function Home() {
           {repos.filter((r) => r.private).length} privados
         </p>
       </header>
+
+      {loadError && (
+        <div className="border border-amber-700 bg-amber-950/40 text-amber-300 rounded-lg p-4 mb-8">
+          No se pudo cargar el ecosistema desde GitHub: {loadError}
+        </div>
+      )}
 
       {Object.entries(byDomain)
         .sort(([, a], [, b]) => b.length - a.length)

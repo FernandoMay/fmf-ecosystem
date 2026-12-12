@@ -1,6 +1,17 @@
 const GITHUB_USER = "FernandoMay";
 const GITHUB_API = "https://api.github.com";
 
+// Optional token: without it GitHub allows only 60 requests/hour, which this
+// index (several pages plus detail pages) burns through quickly.
+function githubHeaders(): Record<string, string> {
+  const headers: Record<string, string> = {
+    Accept: "application/vnd.github.v3+json",
+  };
+  const token = process.env.GITHUB_TOKEN;
+  if (token) headers.Authorization = `Bearer ${token}`;
+  return headers;
+}
+
 export interface Repo {
   name: string;
   description: string;
@@ -28,9 +39,13 @@ export async function getAllRepos(): Promise<Repo[]> {
   while (true) {
     const res = await fetch(
       `${GITHUB_API}/users/${GITHUB_USER}/repos?per_page=100&page=${page}&sort=pushed`,
-      { next: { revalidate: 3600 } }
+      { headers: githubHeaders(), next: { revalidate: 3600 } }
     );
-    if (!res.ok) break;
+    if (!res.ok) {
+      throw new Error(
+        `GitHub API respondió ${res.status}${res.status === 403 ? " (posible rate limit: configurá GITHUB_TOKEN)" : ""}`
+      );
+    }
     const data = await res.json();
     if (data.length === 0) break;
     all.push(
@@ -55,9 +70,13 @@ export async function getAllRepos(): Promise<Repo[]> {
 
 export async function getRepo(name: string): Promise<RepoDetail | null> {
   const res = await fetch(`${GITHUB_API}/repos/${GITHUB_USER}/${name}`, {
+    headers: githubHeaders(),
     next: { revalidate: 3600 },
   });
-  if (!res.ok) return null;
+  if (res.status === 404) return null;
+  if (!res.ok) {
+    throw new Error(`GitHub API respondió ${res.status}`);
+  }
   const r = await res.json();
 
   const readmeRes = await fetch(
